@@ -51,3 +51,22 @@ Fallback if the demo is offline: the three commands above on docker compose, or 
 - **Repeated errors after deploy:** 503 `database_unavailable` -> check `DATABASE_URL` (pooled host, sslmode) and Neon status; 401 -> credentials not seeded on that DB; 422 spike -> the feed payload changed shape (see `loc`/`msg` in the response); 409 -> upstream reusing ids/revisions with different content. Compare `events.status` counts by `received_at`.
 - **Helping a customer verify an answer:** every answer carries citations (document ID, revision, exact line). Ask them to open that document at that revision. If they expect more evidence, check whether the latest revision is withdrawn or finance-only (`documents` row), since either correctly yields `insufficient_evidence`. This looks identical to "supplier not found" by design.
 - **Known gaps:** no credential rotation/revocation endpoint (re-run seed); no rate limiting; no metrics or structured logging; supplier match uses Postgres `lower`, which can differ from Python for exotic Unicode; no test for injected DB failure mid-transaction (rollback relies on the context manager). **Next priority:** a fault-injection test for atomicity plus a live Neon rehearsal in CI.
+
+## AI disclosure
+
+I used an AI coding assistant during this take-home.
+
+**Where it helped**
+- It drafted the first version of the code (the API, the database schema and the migration runner).
+- It drafted the tests and the README.
+- It helped me debug setup problems on my Windows machine (Python versions, database connection and DNS errors).
+
+**What I checked myself**
+- I ran the migrations and the fixture replay and read the results.
+- I ran all the tests against a real Postgres database and read the output, including the concurrent request tests.
+- I checked that retries return `retry`, changed contents return `409`, and an older revision after a withdrawal returns `stale`.
+- I checked that one company can't see the other company's documents, and that operations can't see finance-only documents.
+- I deployed to Render with Neon and ran the smoke check against the live URL.
+
+**What I can explain and change**
+I can walk through how one event moves from `POST /events` to the database commit, why the per-document lock is needed, and why the app uses the pooled Neon connection while migrations use the direct one. I can also change any part of the code on request.
