@@ -1,0 +1,6 @@
+# Local fallback only. Throwaway credentials, never used outside your machine.
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_PASSWORD: local, POSTGRES_DB: synq}
+    ports: ["5432:5432"]
